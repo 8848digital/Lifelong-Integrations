@@ -6,18 +6,22 @@ inbound client secret), so they survive restarts and need no storage.
 
 Frappe rejects any request with a two-part Authorization header unless it maps
 to a user, so `authenticate_flipkart_request` (an `auth_hooks` entry) verifies
-the token for the Flipkart endpoints only and sets the session user. A bad token
-is not rejected here: it is flagged, and the endpoint answers with Flipkart's
-error envelope instead of Frappe's.
+the token for the three Flipkart webhook URLs only (exact path) and sets the
+session user to the Integration User of Flipkart Settings. A bad token is not
+rejected here: it is flagged, and the webhook answers with Flipkart's error
+envelope instead of Frappe's. Any other URL, and a missing Integration User,
+never get a user from this hook (never Administrator).
 """
 
 import hmac
 import ipaddress
 import time
 import uuid
+from functools import wraps
 
 import frappe
 import jwt
+from frappe import _
 
 from lifelong_integrations.lifelong_integrations.api.flipkart_api.utils import (
 	FORBIDDEN,
@@ -28,11 +32,50 @@ from lifelong_integrations.lifelong_integrations.api.flipkart_api.utils import (
 )
 
 FLIPKART_INBOUND_PREFIX = "lifelong_integrations.lifelong_integrations.api.flipkart_api.webhook."
+FLIPKART_WEBHOOKS = ("po_notification", "consignment_schedule_callback", "document_ack_callback")
+# Only these exact paths get the hook's user: the module name anywhere else in a URL (e.g. as a document
+# name in /api/resource/<Single>/<name>) must not authenticate the request.
+FLIPKART_WEBHOOK_PATHS = frozenset(f"/api/method/{FLIPKART_INBOUND_PREFIX}{method}" for method in FLIPKART_WEBHOOKS)
+TOKEN_PATH = "/api/method/lifelong_integrations.lifelong_integrations.api.flipkart_api.auth.token"
 TOKEN_ISSUER = "lifelong-integrations-gateway"
 MAX_TOKEN_TTL = 3600
+# clock difference allowed between the token's iat and this server
+TOKEN_CLOCK_SKEW = 60
+
+
+# per source IP: Flipkart fetches a token about once an hour
+TOKEN_RATE_LIMIT = 30
+TOKEN_RATE_WINDOW = 60
+# a proxy on this server is always trusted to report the caller's IP; others only when listed in Flipkart Settings
+LOOPBACK_NETWORKS = (ipaddress.ip_network("127.0.0.0/8"), ipaddress.ip_network("::1/128"))
+
+
+def rate_limit_by_client_ip(limit, seconds):
+	"""Like frappe.rate_limiter.rate_limit, but counted per `get_client_ip`: Frappe's own key is the first
+	X-Forwarded-For entry, which the caller chooses, so a new value per request escaped the limit."""
+
+	def decorator(fn):
+		@wraps(fn)
+		def wrapper(*args, **kwargs):
+			if getattr(frappe.local, "request", None):
+				ip = get_client_ip(get_settings()) or "unknown"
+				key = frappe.cache.make_key(f"rl:{fn.__module__}.{fn.__name__}:{ip}")
+				if not frappe.cache.get(key):
+					frappe.cache.setex(key, seconds, 0)
+				if frappe.cache.incrby(key, 1) > limit:
+					frappe.throw(
+						_("You hit the rate limit because of too many requests. Please try after sometime."),
+						frappe.RateLimitExceededError,
+					)
+			return fn(*args, **kwargs)
+
+		return wrapper
+
+	return decorator
 
 
 @frappe.whitelist(allow_guest=True, methods=["POST"])
+@rate_limit_by_client_ip(limit=TOKEN_RATE_LIMIT, seconds=TOKEN_RATE_WINDOW)
 def token():
 	"""Token endpoint shared with Flipkart as `token_uri`."""
 	frappe.local.flags.disable_traceback = True
@@ -94,7 +137,7 @@ def token():
 def authenticate_flipkart_request():
 	"""auth_hooks entry: verify Flipkart's Bearer token on the Flipkart endpoints only."""
 	request = getattr(frappe.local, "request", None)
-	if not request or FLIPKART_INBOUND_PREFIX not in (request.path or ""):
+	if not request or not is_flipkart_webhook_path(request.path):
 		return
 
 	settings = get_settings()
@@ -107,10 +150,37 @@ def authenticate_flipkart_request():
 		if error:
 			frappe.local.flags.flipkart_auth_error = (401, UNAUTHORIZED, error)
 
-	# Set the user either way, otherwise Frappe raises its own 401 before the
-	# endpoint can reply in Flipkart's format. The endpoint refuses the request
-	# when the flag is set.
-	frappe.set_user(settings.integration_user or "Administrator")
+	# Set the user either way, otherwise Frappe raises its own 401 before the webhook can reply in Flipkart's
+	# format; the webhook refuses the request when the flag is set (only the webhook runs on these paths).
+	# No Integration User: no user is set and Frappe refuses the request.
+	integration_user = get_integration_user(settings)
+	if integration_user:
+		frappe.set_user(integration_user)
+	else:
+		frappe.local.flags.flipkart_auth_error = (401, UNAUTHORIZED, "Flipkart integration is not configured")
+
+
+def is_flipkart_webhook_path(path):
+	return (path or "").rstrip("/") in FLIPKART_WEBHOOK_PATHS
+
+
+def get_integration_user(settings):
+	"""Flipkart Settings' Integration User, if usable: enabled, not Administrator / Guest and, checked on every
+	request (VAPT FG-05: a role added after Flipkart Settings was saved), not a System Manager."""
+	user = settings.get("integration_user")
+	if not user or user in ("Administrator", "Guest"):
+		return None
+	if not frappe.db.get_value("User", user, "enabled"):
+		return None
+	if "System Manager" in frappe.get_roles(user):
+		# once an hour, not on every refused call
+		if frappe.cache.set(frappe.cache.make_key("flipkart-integration-user-sm"), 1, ex=3600, nx=True):
+			frappe.log_error(
+				"Flipkart Integration User is a System Manager",
+				f"{user} has the System Manager role: Flipkart calls are refused until it is removed.",
+			)
+		return None
+	return user
 
 
 def get_auth_error_response():
@@ -153,25 +223,64 @@ def _verify_bearer(settings):
 
 	if claims.get("sub") != settings.inbound_client_id:
 		return "Invalid token"
+	# Only tokens as `token` issues them: at most MAX_TOKEN_TTL long and not issued in the future
+	try:
+		issued_at, expires_at = int(claims["iat"]), int(claims["exp"])
+	except (TypeError, ValueError):
+		return "Invalid token"
+	if issued_at > time.time() + TOKEN_CLOCK_SKEW or expires_at - issued_at > MAX_TOKEN_TTL:
+		return "Invalid token"
 	frappe.local.flags.flipkart_auth_checked = True
 	return None
 
 
 def is_ip_allowed(settings):
-	allowlist = [line.strip() for line in (settings.inbound_ip_allowlist or "").splitlines() if line.strip()]
+	allowlist = _networks(settings.inbound_ip_allowlist)
 	if not allowlist:
 		return True
+	ip = get_client_ip(settings)
+	return ip is not None and _in_networks(ip, allowlist)
+
+
+def get_client_ip(settings):
+	"""The caller's IP: the connecting address, or, when that is a trusted proxy, the last X-Forwarded-For
+	entry no trusted proxy added. Entries further left are written by the caller and are never used
+	(frappe.local.request_ip is the leftmost one). None when an address read is not a valid IP."""
+	request = getattr(frappe.local, "request", None)
+	peer = _parse_ip(getattr(request, "remote_addr", None))
+	if peer is None:
+		return None
+	trusted = [*LOOPBACK_NETWORKS, *_networks(settings.get("trusted_proxies"))]
+	if not _in_networks(peer, trusted):
+		return peer
+	forwarded = ",".join(request.headers.getlist("X-Forwarded-For"))
+	for entry in reversed([part.strip() for part in forwarded.split(",") if part.strip()]):
+		ip = _parse_ip(entry)
+		if ip is None or not _in_networks(ip, trusted):
+			return ip
+	return peer
+
+
+def _parse_ip(value):
 	try:
-		ip = ipaddress.ip_address(frappe.local.request_ip or "")
+		return ipaddress.ip_address((value or "").strip())
 	except ValueError:
-		return False
-	for entry in allowlist:
+		return None
+
+
+def _networks(text):
+	networks = []
+	for line in (text or "").splitlines():
 		try:
-			if ip in ipaddress.ip_network(entry, strict=False):
-				return True
+			if line.strip():
+				networks.append(ipaddress.ip_network(line.strip(), strict=False))
 		except ValueError:
 			continue
-	return False
+	return networks
+
+
+def _in_networks(ip, networks):
+	return any(ip.version == network.version and ip in network for network in networks)
 
 
 def _oauth_error(status, error, description):

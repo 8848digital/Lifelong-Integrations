@@ -213,8 +213,11 @@ scheduler_events = {
 
 # Request Events
 # ----------------
-# before_request = ["lifelong_integrations.utils.before_request"]
-# after_request = ["lifelong_integrations.utils.after_request"]
+before_request = ["lifelong_integrations.utils.hide_error_traceback"]
+after_request = [
+	"lifelong_integrations.lifelong_integrations.api.flipkart_api.webhook.answer_unparseable_body",
+	"lifelong_integrations.utils.add_security_headers",
+]
 
 # Job Events
 # ----------
@@ -260,3 +263,7 @@ auth_hooks = ["lifelong_integrations.lifelong_integrations.api.flipkart_api.auth
 # default_log_clearing_doctypes = {
 # 	"Logging DocType Name": 30  # days to retain logs
 # }
+
+default_log_clearing_doctypes = {
+	"Flipkart API Log": 90,
+}
