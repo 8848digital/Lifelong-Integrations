@@ -1,0 +1,640 @@
+{
+ "actions": [],
+ "creation": "2026-12-16 10:00:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 0,
+ "engine": "InnoDB",
+ "istable": 1,
+ "field_order": [
+  "supplier_invoice_section",
+  "supplier_invoice",
+  "file_section",
+  "return_id",
+  "shipment_request_id",
+  "vendor_code",
+  "return_date",
+  "authorization_id",
+  "reason",
+  "tracking_number",
+  "purchase_order",
+  "distributor_shipment_id",
+  "warehouse",
+  "carton",
+  "carrier",
+  "shipment_status",
+  "expected_shipment_delivery_date",
+  "asin",
+  "ean",
+  "upc",
+  "product",
+  "product_line",
+  "quantity",
+  "cost_per_unit",
+  "total_cost",
+  "currency_code",
+  "ship_to_state",
+  "ship_from_state",
+  "system_ref_no",
+  "shipment_id",
+  "document_date",
+  "document_number",
+  "document_type",
+  "original_document_date",
+  "original_document_number",
+  "hsn",
+  "vendor_invoice",
+  "vendor_invoice_date",
+  "igst_tax_rate",
+  "igst_tax_amount",
+  "cess_tax_rate",
+  "cess_tax_amount",
+  "cgst_tax_rate",
+  "cgst_tax_amount",
+  "sgst_tax_rate",
+  "sgst_tax_amount",
+  "total_amount",
+  "b2c_section",
+  "ship_from_fc",
+  "ship_from_city",
+  "ship_from_postal_code",
+  "gstin_of_supplier",
+  "sku",
+  "taxable_value",
+  "utgst_tax_rate",
+  "utgst_tax_amount",
+  "b2c_column",
+  "ship_to_fc",
+  "ship_to_city",
+  "ship_to_postal_code",
+  "gstin_of_receiver",
+  "irn_number",
+  "irn_filing_status",
+  "irn_date",
+  "irn_error_code",
+  "dispatch_section",
+  "dispatch_status",
+  "delivery_note",
+  "sales_invoice",
+  "dispatch_column",
+  "dispatch_message",
+  "dispatch_updated_on",
+  "inward_section",
+  "status",
+  "reference_type",
+  "reference_name",
+  "duplicate_of",
+  "inward_column",
+  "finance_reference",
+  "item_code",
+  "material_state",
+  "inward_warehouse",
+  "inward_date",
+  "netted_against",
+  "status_updated_on"
+ ],
+ "fields": [
+  {
+   "fieldname": "supplier_invoice_section",
+   "fieldtype": "Section Break",
+   "label": "Supplier Invoice"
+  },
+  {
+   "fieldname": "supplier_invoice",
+   "fieldtype": "Attach",
+   "label": "Supplier Invoice",
+   "in_list_view": 1,
+   "columns": 1,
+   "description": "Invoice / Credit Note PDF or image. Attached to the GRN (Invoice Attachment) or Return Receipt (Debit Note Attachment). Rows of the same Document Number in this file get it too."
+  },
+  {
+   "fieldname": "file_section",
+   "fieldtype": "Section Break",
+   "label": "Return File Row"
+  },
+  {
+   "fieldname": "return_id",
+   "fieldtype": "Data",
+   "label": "Return ID",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "shipment_request_id",
+   "fieldtype": "Data",
+   "label": "Shipment Request ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vendor_code",
+   "fieldtype": "Data",
+   "label": "Vendor code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_date",
+   "fieldtype": "Date",
+   "label": "Return date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "authorization_id",
+   "fieldtype": "Data",
+   "label": "Authorization ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reason",
+   "fieldtype": "Data",
+   "label": "Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tracking_number",
+   "fieldtype": "Data",
+   "label": "Tracking number",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "purchase_order",
+   "fieldtype": "Data",
+   "label": "Purchase order",
+   "read_only": 1
+  },
+  {
+   "fieldname": "distributor_shipment_id",
+   "fieldtype": "Data",
+   "label": "Distributor Shipment ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Data",
+   "label": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "carton",
+   "fieldtype": "Data",
+   "label": "Carton",
+   "read_only": 1
+  },
+  {
+   "fieldname": "carrier",
+   "fieldtype": "Data",
+   "label": "Carrier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "shipment_status",
+   "fieldtype": "Data",
+   "label": "Shipment status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "expected_shipment_delivery_date",
+   "fieldtype": "Date",
+   "label": "Expected Shipment Delivery Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "asin",
+   "fieldtype": "Data",
+   "label": "ASIN",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "ean",
+   "fieldtype": "Data",
+   "label": "EAN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "upc",
+   "fieldtype": "Data",
+   "label": "UPC",
+   "read_only": 1
+  },
+  {
+   "fieldname": "product",
+   "fieldtype": "Small Text",
+   "label": "Product",
+   "read_only": 1
+  },
+  {
+   "fieldname": "product_line",
+   "fieldtype": "Data",
+   "label": "Product Line",
+   "read_only": 1
+  },
+  {
+   "fieldname": "quantity",
+   "fieldtype": "Float",
+   "label": "Quantity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cost_per_unit",
+   "fieldtype": "Currency",
+   "label": "Cost per unit",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total cost",
+   "read_only": 1
+  },
+  {
+   "fieldname": "currency_code",
+   "fieldtype": "Data",
+   "label": "Currency code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ship_to_state",
+   "fieldtype": "Data",
+   "label": "Ship To State",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ship_from_state",
+   "fieldtype": "Data",
+   "label": "Ship From State",
+   "read_only": 1
+  },
+  {
+   "fieldname": "system_ref_no",
+   "fieldtype": "Data",
+   "label": "System Ref No",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "shipment_id",
+   "fieldtype": "Data",
+   "label": "Shipment ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "document_date",
+   "fieldtype": "Date",
+   "label": "Document Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "document_number",
+   "fieldtype": "Data",
+   "label": "Document Number",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "document_type",
+   "fieldtype": "Data",
+   "label": "Document Type",
+   "read_only": 1,
+   "in_list_view": 1,
+   "columns": 1
+  },
+  {
+   "fieldname": "original_document_date",
+   "fieldtype": "Date",
+   "label": "Original Document Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "original_document_number",
+   "fieldtype": "Data",
+   "label": "Original Document Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "hsn",
+   "fieldtype": "Data",
+   "label": "HSN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vendor_invoice",
+   "fieldtype": "Data",
+   "label": "Vendor Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "vendor_invoice_date",
+   "fieldtype": "Date",
+   "label": "Vendor Invoice Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "igst_tax_rate",
+   "fieldtype": "Float",
+   "label": "IGST Tax Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "igst_tax_amount",
+   "fieldtype": "Currency",
+   "label": "IGST Tax Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cess_tax_rate",
+   "fieldtype": "Float",
+   "label": "CESS Tax Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cess_tax_amount",
+   "fieldtype": "Currency",
+   "label": "CESS Tax Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cgst_tax_rate",
+   "fieldtype": "Float",
+   "label": "CGST Tax Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "cgst_tax_amount",
+   "fieldtype": "Currency",
+   "label": "CGST Tax Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sgst_tax_rate",
+   "fieldtype": "Float",
+   "label": "SGST Tax Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sgst_tax_amount",
+   "fieldtype": "Currency",
+   "label": "SGST Tax Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_amount",
+   "fieldtype": "Currency",
+   "label": "Total amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "b2c_section",
+   "fieldtype": "Section Break",
+   "label": "Amazon B2C (MTR Stock Transfer)",
+   "collapsible": 1,
+   "depends_on": "eval:doc.gstin_of_supplier || doc.ship_from_fc"
+  },
+  {
+   "fieldname": "ship_from_fc",
+   "fieldtype": "Data",
+   "label": "Ship From FC",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ship_from_city",
+   "fieldtype": "Data",
+   "label": "Ship From City",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ship_from_postal_code",
+   "fieldtype": "Data",
+   "label": "Ship From Postal Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gstin_of_supplier",
+   "fieldtype": "Data",
+   "label": "Gstin Of Supplier",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sku",
+   "fieldtype": "Data",
+   "label": "SKU",
+   "read_only": 1
+  },
+  {
+   "fieldname": "taxable_value",
+   "fieldtype": "Currency",
+   "label": "Taxable Value",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utgst_tax_rate",
+   "fieldtype": "Float",
+   "label": "UTGST Rate",
+   "read_only": 1
+  },
+  {
+   "fieldname": "utgst_tax_amount",
+   "fieldtype": "Currency",
+   "label": "UTGST Amount",
+   "read_only": 1
+  },
+  {
+   "fieldname": "b2c_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "ship_to_fc",
+   "fieldtype": "Data",
+   "label": "Ship To FC",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ship_to_city",
+   "fieldtype": "Data",
+   "label": "Ship To City",
+   "read_only": 1
+  },
+  {
+   "fieldname": "ship_to_postal_code",
+   "fieldtype": "Data",
+   "label": "Ship To Postal Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "gstin_of_receiver",
+   "fieldtype": "Data",
+   "label": "Gstin Of Receiver",
+   "read_only": 1
+  },
+  {
+   "fieldname": "irn_number",
+   "fieldtype": "Data",
+   "label": "IRN Number",
+   "read_only": 1
+  },
+  {
+   "fieldname": "irn_filing_status",
+   "fieldtype": "Data",
+   "label": "IRN Filing Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "irn_date",
+   "fieldtype": "Datetime",
+   "label": "IRN Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "irn_error_code",
+   "fieldtype": "Data",
+   "label": "IRN Error Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_section",
+   "fieldtype": "Section Break",
+   "label": "Delivery Note / Sales Invoice (Finance)",
+   "depends_on": "eval:doc.gstin_of_supplier || doc.delivery_note"
+  },
+  {
+   "fieldname": "dispatch_status",
+   "fieldtype": "Select",
+   "label": "Dispatch Status",
+   "read_only": 1,
+   "options": "\nCreating\nDraft\nSubmitted\nCancelled\nNot Required",
+   "in_list_view": 0
+  },
+  {
+   "fieldname": "delivery_note",
+   "fieldtype": "Data",
+   "label": "Delivery Note",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_invoice",
+   "fieldtype": "Data",
+   "label": "Sales Invoice",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dispatch_message",
+   "fieldtype": "Small Text",
+   "label": "Dispatch Message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatch_updated_on",
+   "fieldtype": "Datetime",
+   "label": "Dispatch Updated On",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inward_section",
+   "fieldtype": "Section Break",
+   "label": "Inward"
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "Pending\nDraft\nSubmitted\nCancelled\nDuplicate\nNetted Off",
+   "default": "Pending",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "reference_type",
+   "fieldtype": "Select",
+   "label": "Reference Type",
+   "options": "\nGRN\nReturn Receipt",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "reference_name",
+   "fieldtype": "Data",
+   "label": "Reference Name",
+   "in_list_view": 1,
+   "columns": 1,
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "duplicate_of",
+   "fieldtype": "Data",
+   "label": "Where Same Return ID Present",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inward_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "finance_reference",
+   "fieldtype": "Data",
+   "label": "E-Commerce Return (Finance)",
+   "read_only": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "read_only": 1
+  },
+  {
+   "fieldname": "material_state",
+   "fieldtype": "Data",
+   "label": "Material State",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inward_warehouse",
+   "fieldtype": "Data",
+   "label": "Inward Warehouse",
+   "read_only": 1
+  },
+  {
+   "fieldname": "inward_date",
+   "fieldtype": "Date",
+   "label": "Inward Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "netted_against",
+   "fieldtype": "Data",
+   "label": "Netted Off Against",
+   "read_only": 1
+  },
+  {
+   "fieldname": "status_updated_on",
+   "fieldtype": "Datetime",
+   "label": "Status Updated On",
+   "read_only": 1
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 17:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lifelong Integrations",
+ "name": "E-Commerce Return File Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "creation",
+ "sort_order": "ASC",
+ "states": []
+}

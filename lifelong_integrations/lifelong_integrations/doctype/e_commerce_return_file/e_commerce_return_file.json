@@ -1,0 +1,170 @@
+{
+ "actions": [],
+ "autoname": "ECRF-.YY.-.#####",
+ "creation": "2026-12-16 10:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "return_from",
+  "date",
+  "column_break_1",
+  "return_file",
+  "import_message",
+  "summary_section",
+  "total_rows",
+  "pending_rows",
+  "column_break_2",
+  "duplicate_rows",
+  "netted_off_rows",
+  "dispatched_rows",
+  "column_break_3",
+  "inwarded_rows",
+  "cancelled_rows",
+  "items_section",
+  "items"
+ ],
+ "fields": [
+  {
+   "fieldname": "return_from",
+   "fieldtype": "Select",
+   "label": "Return From",
+   "options": "\nAmazon\nAmazon B2C\nFlipkart",
+   "reqd": 1,
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "reqd": 1,
+   "default": "Today",
+   "in_list_view": 1,
+   "in_standard_filter": 1
+  },
+  {
+   "fieldname": "column_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "return_file",
+   "fieldtype": "Attach",
+   "label": "Return File (CSV / XLSX)",
+   "reqd": 1
+  },
+  {
+   "fieldname": "import_message",
+   "fieldtype": "Small Text",
+   "label": "Import Message",
+   "read_only": 1
+  },
+  {
+   "fieldname": "summary_section",
+   "fieldtype": "Section Break",
+   "label": "Summary"
+  },
+  {
+   "fieldname": "total_rows",
+   "fieldtype": "Int",
+   "label": "Total Rows",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "pending_rows",
+   "fieldtype": "Int",
+   "label": "Pending Rows",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "duplicate_rows",
+   "fieldtype": "Int",
+   "label": "Duplicate Rows",
+   "read_only": 1
+  },
+  {
+   "fieldname": "netted_off_rows",
+   "fieldtype": "Int",
+   "label": "Netted Off Rows",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatched_rows",
+   "fieldtype": "Int",
+   "label": "Rows with Delivery Note",
+   "read_only": 1,
+   "depends_on": "eval:doc.return_from=='Amazon B2C'"
+  },
+  {
+   "fieldname": "column_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "inwarded_rows",
+   "fieldtype": "Int",
+   "label": "Inwarded Rows (Draft / Submitted)",
+   "read_only": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cancelled_rows",
+   "fieldtype": "Int",
+   "label": "Cancelled Rows",
+   "read_only": 1
+  },
+  {
+   "fieldname": "items_section",
+   "fieldtype": "Section Break",
+   "label": "Return Rows"
+  },
+  {
+   "fieldname": "items",
+   "fieldtype": "Table",
+   "label": "Return Rows",
+   "options": "E-Commerce Return File Item"
+  }
+ ],
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-16 19:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lifelong Integrations",
+ "name": "E-Commerce Return File",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "E-Commerce Return Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "sort_field": "creation",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "title_field": "return_from"
+}
