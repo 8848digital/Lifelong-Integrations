@@ -71,8 +71,37 @@
   "irn_filing_status",
   "irn_date",
   "irn_error_code",
+  "recall_section",
+  "recall_status",
+  "recall_type",
+  "recall_created_by",
+  "transfer_type",
+  "recall_creation_date",
+  "wh_dispatched_at",
+  "completed_at",
+  "requested_units",
+  "confirmed_units",
+  "packed_qty",
+  "is_srr",
+  "reject_reason",
+  "recall_remark",
+  "recall_column",
+  "destination_address",
+  "recall_file",
+  "fsn",
+  "listing_id",
+  "brand",
+  "requested_quantity",
+  "dispatched_quantity",
+  "delivered_quantity",
+  "wsn",
+  "flipkart_order_id",
+  "flipkart_return_id",
+  "return_reason",
+  "investigation_reason",
   "dispatch_section",
   "dispatch_status",
+  "sales_order",
   "delivery_note",
   "sales_invoice",
   "dispatch_column",
@@ -499,8 +528,8 @@
   {
    "fieldname": "dispatch_section",
    "fieldtype": "Section Break",
-   "label": "Delivery Note / Sales Invoice (Finance)",
-   "depends_on": "eval:doc.gstin_of_supplier || doc.delivery_note"
+   "label": "Sales Order / Delivery Note / Sales Invoice (Finance)",
+   "depends_on": "eval:doc.gstin_of_supplier || doc.delivery_note || doc.recall_status"
   },
   {
    "fieldname": "dispatch_status",
@@ -624,11 +653,183 @@
    "fieldtype": "Datetime",
    "label": "Status Updated On",
    "read_only": 1
+  },
+  {
+   "fieldname": "recall_section",
+   "fieldtype": "Section Break",
+   "label": "Flipkart Recall",
+   "depends_on": "eval:doc.recall_status"
+  },
+  {
+   "fieldname": "recall_status",
+   "fieldtype": "Data",
+   "label": "Current Status",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recall_type",
+   "fieldtype": "Data",
+   "label": "Recall Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recall_created_by",
+   "fieldtype": "Data",
+   "label": "Created By",
+   "read_only": 1
+  },
+  {
+   "fieldname": "transfer_type",
+   "fieldtype": "Data",
+   "label": "Transfer Type",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recall_creation_date",
+   "fieldtype": "Datetime",
+   "label": "Recall Creation Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wh_dispatched_at",
+   "fieldtype": "Datetime",
+   "label": "WH Dispatched At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "completed_at",
+   "fieldtype": "Datetime",
+   "label": "Completed At",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_units",
+   "fieldtype": "Float",
+   "label": "Requested Units",
+   "read_only": 1
+  },
+  {
+   "fieldname": "confirmed_units",
+   "fieldtype": "Float",
+   "label": "Warehouse Confirmed Units",
+   "read_only": 1
+  },
+  {
+   "fieldname": "packed_qty",
+   "fieldtype": "Float",
+   "label": "Packed Qty",
+   "read_only": 1
+  },
+  {
+   "fieldname": "is_srr",
+   "fieldtype": "Data",
+   "label": "IS SRR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "reject_reason",
+   "fieldtype": "Data",
+   "label": "Reject Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recall_remark",
+   "fieldtype": "Data",
+   "label": "Remark",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recall_column",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "destination_address",
+   "fieldtype": "Small Text",
+   "label": "Destination Address",
+   "read_only": 1
+  },
+  {
+   "fieldname": "recall_file",
+   "fieldtype": "Data",
+   "label": "Recall Item-wise File",
+   "read_only": 1
+  },
+  {
+   "fieldname": "fsn",
+   "fieldtype": "Data",
+   "label": "FSN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "listing_id",
+   "fieldtype": "Data",
+   "label": "Listing ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "label": "Brand",
+   "read_only": 1
+  },
+  {
+   "fieldname": "requested_quantity",
+   "fieldtype": "Float",
+   "label": "Requested Quantity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "dispatched_quantity",
+   "fieldtype": "Float",
+   "label": "Dispatched Quantity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "delivered_quantity",
+   "fieldtype": "Float",
+   "label": "Delivered Quantity",
+   "read_only": 1
+  },
+  {
+   "fieldname": "wsn",
+   "fieldtype": "Data",
+   "label": "WSN",
+   "read_only": 1
+  },
+  {
+   "fieldname": "flipkart_order_id",
+   "fieldtype": "Data",
+   "label": "Order ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "flipkart_return_id",
+   "fieldtype": "Data",
+   "label": "Flipkart Return ID",
+   "read_only": 1
+  },
+  {
+   "fieldname": "return_reason",
+   "fieldtype": "Data",
+   "label": "Return Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "investigation_reason",
+   "fieldtype": "Data",
+   "label": "Investigation Reason",
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Data",
+   "label": "Sales Order",
+   "read_only": 1
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 17:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Lifelong Integrations",
  "name": "E-Commerce Return File Item",

@@ -17,6 +17,9 @@ ROW = "E-Commerce Return File Item"
 PARENT = "E-Commerce Return File"
 RETURN_FROM = ("Amazon", "Amazon B2C", "Flipkart")
 B2C = "Amazon B2C"
+FLIPKART = "Flipkart"
+# looked up by document number (Amazon B2C invoice, Flipkart Recall Id) instead of AWB
+BY_DOCUMENT = (B2C, FLIPKART)
 DISPATCH_STATUSES = ("Draft", "Submitted", "Cancelled", "Deleted")
 REFERENCE_TYPES = ("GRN", "Return Receipt")
 CLAIM_STATUSES = ("Draft", "Submitted", "Netted Off")
@@ -79,6 +82,12 @@ ROW_FIELDS = [
 	"delivery_note",
 	"sales_invoice",
 	"netted_against",
+	# Flipkart recalls
+	"sku",
+	"fsn",
+	"sales_order",
+	"recall_status",
+	"destination_address",
 ]
 MAX_AWBS = 500
 MAX_ATTACHMENT_BYTES = 15 * 1024 * 1024
@@ -111,14 +120,15 @@ def get_rows(return_from, awb_numbers=None, invoice_numbers=None):
 	"""Rows (Duplicate rows left out) of every Return ID that the given AWBs belong to.
 
 	Returns {"rows": [...], "unknown_awbs": [...]}. Amazon B2C is looked up by Invoice Number
-	instead: {"rows": [...], "unknown_invoices": [...]}.
+	instead, Flipkart by Recall Id (invoice_numbers): {"rows": [...], "unknown_invoices": [...]}.
 	"""
 	check_access()
 	return_from = _text(return_from, "Return From")
 	if return_from not in RETURN_FROM:
 		frappe.throw(_("Return From must be one of {0}").format(", ".join(RETURN_FROM)))
-	if return_from == B2C:
-		return _get_b2c_rows(invoice_numbers)
+	# Flipkart by AWB (an older Finance site) still gets the AWB answer: no Flipkart row has an AWB now
+	if return_from == B2C or (return_from in BY_DOCUMENT and awb_numbers is None):
+		return _get_b2c_rows(invoice_numbers, return_from)
 	awbs = sorted({_text(a, "AWB No") for a in _list(awb_numbers, "AWB numbers")})
 
 	item, parent = frappe.qb.DocType(ROW), frappe.qb.DocType(PARENT)
@@ -153,8 +163,10 @@ def get_rows(return_from, awb_numbers=None, invoice_numbers=None):
 	return {"rows": rows, "unknown_awbs": [a for a in awbs if a not in found]}
 
 
-def _get_b2c_rows(invoice_numbers):
+def _get_b2c_rows(invoice_numbers, return_from=B2C):
 	invoices = sorted({_text(i, "Invoice Number") for i in _list(invoice_numbers, "Invoice numbers")})
+	if return_from == FLIPKART:
+		invoices = sorted({i.upper() for i in invoices})
 	item, parent = frappe.qb.DocType(ROW), frappe.qb.DocType(PARENT)
 	rows = (
 		frappe.qb.from_(item)
@@ -164,7 +176,7 @@ def _get_b2c_rows(invoice_numbers):
 		.where(item.parenttype == PARENT)
 		.where(item.return_id.isin(invoices))
 		.where(item.status != "Duplicate")
-		.where(parent.return_from == B2C)
+		.where(parent.return_from == return_from)
 		.orderby(item.parent)
 		.orderby(item.idx)
 		.run(as_dict=True)
@@ -354,7 +366,8 @@ def update_file_summary(files):
 
 @frappe.whitelist(methods=["POST"])
 def update_dispatch_status(delivery_note, status, sales_invoice=None, message=None):
-	"""Amazon B2C: a Finance Delivery Note was submitted / cancelled / deleted, or got its Sales Invoice.
+	"""Amazon B2C / Flipkart recall: a Finance Delivery Note was submitted / cancelled / deleted, or got its
+	Sales Invoice.
 
 	Deleted (or a draft DN removed) frees the rows: Create Delivery Notes can make a new one.
 	"""
