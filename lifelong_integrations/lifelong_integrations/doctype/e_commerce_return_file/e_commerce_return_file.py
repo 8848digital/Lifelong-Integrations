@@ -15,7 +15,7 @@ from frappe import _
 from frappe.model.document import Document
 from frappe.utils import cint, cstr, flt, get_datetime, getdate
 
-from lifelong_integrations.lifelong_integrations.doctype.e_commerce_return_file import amazon_b2c
+from lifelong_integrations.lifelong_integrations.doctype.e_commerce_return_file import amazon_b2c, flipkart_recall
 
 # lower-cased file header -> (fieldname, fieldtype)
 COLUMN_MAP = {
@@ -85,13 +85,31 @@ SUPPLIER_INVOICE_TYPES = ("pdf", "jpg", "jpeg", "png")
 
 class ECommerceReturnFile(Document):
 	def validate(self):
-		if self.is_new() or self.has_value_changed("return_file") or self.has_value_changed("return_from"):
+		if self.return_from == flipkart_recall.FLIPKART:
+			if self.flags.pop("replace_older_recall_files", None):
+				flipkart_recall.drop_replaced_files(self)
+			if (
+				self.is_new()
+				or self.has_value_changed("return_file")
+				or self.has_value_changed("return_from")
+				or self.recall_files_changed()
+			):
+				self.import_rows()
+			else:
+				self.guard_row_edits()
+		elif self.is_new() or self.has_value_changed("return_file") or self.has_value_changed("return_from"):
+			self.set("recall_files", [])
 			self.import_rows()
 		else:
 			self.guard_row_edits()
 		self.share_supplier_invoice()
 		self.validate_supplier_invoices()
 		self.set_summary()
+
+	def recall_files_changed(self):
+		before = self.get_doc_before_save()
+		old = [cstr(r.file) for r in (before.get("recall_files") or [])] if before else []
+		return [cstr(r.file) for r in (self.get("recall_files") or [])] != old
 
 	def guard_row_edits(self):
 		"""Rows are the marketplace's data plus what the Finance site wrote: only Supplier Invoice is editable."""
@@ -161,6 +179,15 @@ class ECommerceReturnFile(Document):
 				)
 
 	def on_trash(self):
+		if self.return_from == flipkart_recall.FLIPKART:
+			locked = flipkart_recall.locked_rows(self)
+			if locked:
+				frappe.throw(
+					_("Rows {0} have a Sales Order / Delivery Note or are inwarded on the Finance site; cancel / delete those documents first.").format(
+						", ".join(map(str, locked[:20]))
+					)
+				)
+			return
 		if self.return_from == amazon_b2c.B2C:
 			locked = amazon_b2c.locked_rows(self)
 			if locked:
@@ -181,7 +208,15 @@ class ECommerceReturnFile(Document):
 
 	def import_rows(self):
 		before = self.get_doc_before_save()
-		if before and before.return_from == amazon_b2c.B2C:
+		# the rows are rebuilt from the files: a Version of thousands of rows exceeds MariaDB's
+		# max_allowed_packet (the Import Message records the result instead)
+		self.flags.ignore_version = True
+		if self.return_from == flipkart_recall.FLIPKART and (not before or before.return_from == flipkart_recall.FLIPKART):
+			# rows of recalls with Finance documents are kept by the import itself
+			return flipkart_recall.import_file(self)
+		if before and before.return_from == flipkart_recall.FLIPKART:
+			locked = flipkart_recall.locked_rows(before)
+		elif before and before.return_from == amazon_b2c.B2C:
 			locked = amazon_b2c.locked_rows(before)
 		else:
 			locked = [row.idx for row in self.items if row.status in LOCKED_STATUSES]
@@ -337,6 +372,7 @@ class ECommerceReturnFile(Document):
 		self.import_message = "\n".join(message)
 
 	def on_update(self):
+		flipkart_recall.after_import(self)
 		other_updates = self.flags.pop("b2c_netting", None)
 		if other_updates:
 			amazon_b2c.apply_other_file_netting(self, other_updates)
@@ -363,6 +399,27 @@ class ECommerceReturnFile(Document):
 		self.inwarded_rows = sum(statuses.count(s) for s in INWARD_STATUSES)
 		self.cancelled_rows = statuses.count("Cancelled")
 		self.dispatched_rows = sum(1 for row in self.items if row.delivery_note)
+
+
+def check_file_access(file_url, docname):
+	"""A file read into this E-Commerce Return File must be one uploaded to it (or by this user to the
+	unsaved form), so no other private file of the gateway can be read through it."""
+	files = frappe.get_all(
+		"File",
+		filters={"file_url": file_url, "is_folder": 0},
+		fields=["name", "attached_to_doctype", "attached_to_name", "owner"],
+	)
+	for f in files:
+		own_upload = f.owner == frappe.session.user and (
+			not f.attached_to_name or cstr(f.attached_to_name).startswith("new-")
+		)
+		attached_here = f.attached_to_doctype == "E-Commerce Return File" and docname and f.attached_to_name == docname
+		if (attached_here or own_upload) and frappe.has_permission("File", "read", doc=f.name):
+			return f.name
+	frappe.throw(
+		_("File {0} is not attached to this E-Commerce Return File").format(frappe.utils.escape_html(cstr(file_url).rsplit("/", 1)[-1])),
+		exc=frappe.PermissionError,
+	)
 
 
 def can_use_supplier_invoice(file_url, parent):
@@ -690,10 +747,16 @@ def _expand_zip(doc, file_url):
 					"attached_to_name": doc.name,
 				}
 			)
+			# write permission was checked by the caller; File would otherwise load this document
+			# (up to 5,000 rows) twice per invoice: permission check + attachment comment
+			file_doc.flags.ignore_permissions = True
+			file_doc.create_attachment_record = lambda: None
 			file_doc.insert()
 			urls.append(file_doc.file_url)
 	# The archive itself is not kept: its invoices are now files of their own
 	frappe.delete_doc("File", zip_doc.name, ignore_permissions=True)
+	if urls:
+		doc.add_comment("Attachment", _("{0} invoice file(s) extracted from {1}").format(len(urls), frappe.utils.escape_html(zip_doc.file_name or "")))
 	return urls, errors
 
 
