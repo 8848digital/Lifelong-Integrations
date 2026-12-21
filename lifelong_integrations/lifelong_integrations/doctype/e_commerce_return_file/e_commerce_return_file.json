@@ -10,6 +10,8 @@
   "column_break_1",
   "return_file",
   "import_message",
+  "recall_files_section",
+  "recall_files",
   "summary_section",
   "total_rows",
   "pending_rows",
@@ -50,7 +52,8 @@
    "fieldname": "return_file",
    "fieldtype": "Attach",
    "label": "Return File (CSV / XLSX)",
-   "reqd": 1
+   "reqd": 1,
+   "description": "Flipkart: the Recall Visibility Report."
   },
   {
    "fieldname": "import_message",
@@ -97,7 +100,7 @@
    "fieldtype": "Int",
    "label": "Rows with Delivery Note",
    "read_only": 1,
-   "depends_on": "eval:doc.return_from=='Amazon B2C'"
+   "depends_on": "eval:['Amazon B2C','Flipkart'].includes(doc.return_from)"
   },
   {
    "fieldname": "column_break_3",
@@ -126,11 +129,24 @@
    "fieldtype": "Table",
    "label": "Return Rows",
    "options": "E-Commerce Return File Item"
+  },
+  {
+   "fieldname": "recall_files_section",
+   "fieldtype": "Section Break",
+   "label": "Flipkart Recall Item-wise Files",
+   "depends_on": "eval:doc.return_from=='Flipkart'",
+   "description": "One file per recall (e.g. 5846414.xlsx for Recall Id SP_5846414): attach several at once or a ZIP with Upload Recall Item Files. Rows are rebuilt on save by joining the Recall Id of the report with these files."
+  },
+  {
+   "fieldname": "recall_files",
+   "fieldtype": "Table",
+   "label": "Recall Item-wise Files",
+   "options": "E-Commerce Return Recall File"
   }
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-16 19:00:00.000000",
+ "modified": "2026-12-17 12:00:00.000000",
  "modified_by": "Administrator",
  "module": "Lifelong Integrations",
  "name": "E-Commerce Return File",

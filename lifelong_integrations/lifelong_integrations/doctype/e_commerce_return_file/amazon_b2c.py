@@ -503,16 +503,16 @@ def build_payload(file_name, rows):
 	return header
 
 
-def call_finance(payload):
+def call_finance(payload, method=FINANCE_METHOD, timeout=180):
 	from lifelong_integrations.lifelong_integrations.api.live_site_api import live_site_connection
 
 	base_url, headers = live_site_connection()
 	try:
 		resp = requests.post(
-			f"{base_url}/api/method/{FINANCE_METHOD}",
+			f"{base_url}/api/method/{method}",
 			json={"payload": payload},
 			headers=headers,
-			timeout=180,
+			timeout=timeout,
 		)
 	except requests.RequestException as e:
 		frappe.throw(_("Finance site not reachable: {0}").format(e))
