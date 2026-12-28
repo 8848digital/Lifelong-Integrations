@@ -3,14 +3,13 @@
 # of this file, via any medium, is strictly prohibited without prior
 # written permission from 8848 Digital LLP.
 
-"""Decathlon -> UniCommerce order sync: Get Orders button, 6-hourly scheduler and API."""
+"""Decathlon -> UniCommerce order sync: Get Orders button, scheduler and API."""
 
 import json
 
 import frappe
 import requests
 from frappe import _
-from frappe.utils import cint
 
 from lifelong_integrations.lifelong_integrations.api.decathlon_api.order_payload import (
     get_channel, get_field_mapping, get_mapping_channel)
@@ -18,24 +17,24 @@ from lifelong_integrations.lifelong_integrations.api.decathlon_api.unicommerce_c
     LOG_CREATE_SALE_ORDER, LOG_GET_ORDERS, REQUEST_TIMEOUT,
     create_decathlon_log, get_unicommerce_connection, parse_json,
     push_order_to_unicommerce)
-from lifelong_integrations.lifelong_integrations.doctype.decathlon_settings.decathlon_settings import \
-    get_order_period
+from lifelong_integrations.lifelong_integrations.doctype.lifelong_integration_settings.lifelong_integration_settings import (
+    INTEGRATION_SETTINGS, get_order_period, start_scheduled_run)
 
-DECATHLON_SETTINGS = "Decathlon Settings"
+INTEGRATION = "Decathlon"
 DECATHLON_DATE_FORMAT = "%Y-%m-%d"
 
 
 @frappe.whitelist()
 def get_orders():
 	"""
-	Get orders from Decathlon for the period in Decathlon Settings and send
+	Get orders from Decathlon for the period in its Lifelong Integration Settings and send
 	them to UniCommerce. Orders are always fetched and logged; they are sent
 	to UniCommerce only when a Channel is set on the Decathlon Field Mapping,
 	otherwise the push is skipped and a log says why.
 
 	**Endpoint:** `/api/method/lifelong_integrations.lifelong_integrations.api.decathlon_api.get_orders.get_orders`
 	**HTTP Method:** GET or POST
-	**Parameters:** None (reads Decathlon Settings).
+	**Parameters:** None (reads Lifelong Integration Settings).
 	**Response:**
 	```json
 	{
@@ -49,7 +48,7 @@ def get_orders():
 	```
 	"unicommerce" is present only when orders were pushed.
 	"""
-	settings = frappe.get_doc(DECATHLON_SETTINGS)
+	settings = frappe.get_doc(INTEGRATION_SETTINGS, INTEGRATION)
 	start, end = get_order_period(settings)
 
 	data, period = __fetch_decathlon_orders(settings, start, end)
@@ -108,14 +107,15 @@ def get_orders():
 
 def get_orders_scheduler():
 	"""
-	Scheduled every 6 hours (see hooks.py). Runs the same steps as the Get
-	Orders button, but only when Get Orders Automatically is ticked in
-	Decathlon Settings. Errors are logged instead of raised.
+	Called every 5 minutes (see hooks.py). Runs the same steps as the Get
+	Orders button, but only when Get Orders Automatically is ticked and
+	Scheduler Interval (Minutes) has passed, both in the Decathlon record of
+	Lifelong Integration Settings. Errors are logged instead of raised.
 
 	Returns:
 	        None
 	"""
-	if not cint(frappe.db.get_single_value(DECATHLON_SETTINGS, "enable_auto_sync")):
+	if not start_scheduled_run(INTEGRATION):
 		return
 
 	try:
@@ -127,7 +127,7 @@ def get_orders_scheduler():
 			log_type=LOG_GET_ORDERS,
 			status="Failed",
 			message=(
-				"The scheduled run (every 6 hours) stopped before finishing. "
+				"The scheduled run stopped before finishing. "
 				"Earlier logs from this run show any orders already processed."
 			),
 			error_message=str(exc),
@@ -196,7 +196,7 @@ def __fetch_decathlon_orders(settings, start, end):
 	Stops with an error (after logging it) if the call fails.
 
 	Parameters:
-	        settings (Document, required): Decathlon Settings (url, token).
+	        settings (Document, required): Lifelong Integration Settings.
 	        start (date, required): First day of the period.
 	        end (date, required): Last day of the period.
 

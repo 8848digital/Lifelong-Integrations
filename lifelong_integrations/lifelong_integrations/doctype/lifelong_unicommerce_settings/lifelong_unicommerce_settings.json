@@ -14,7 +14,27 @@
   "token_section",
   "access_token",
   "column_break_token",
-  "expires_on"
+  "expires_on",
+  "inventory_sync_section",
+  "enable_inventory_sync",
+  "column_break_inventory_sync",
+  "inventory_sync_interval",
+  "inventory_sync_last_run",
+  "sales_invoice_section",
+  "enable_sales_invoice",
+  "column_break_sales_invoice",
+  "sales_invoice_interval",
+  "sales_invoice_last_run",
+  "invoice_status_section",
+  "enable_invoice_status",
+  "column_break_invoice_status",
+  "invoice_status_interval",
+  "invoice_status_last_run",
+  "facilities_section",
+  "facilities",
+  "channels_section",
+  "allow_all_channels",
+  "channels"
  ],
  "fields": [
   {
@@ -81,13 +101,138 @@
    "fieldtype": "Datetime",
    "label": "Token Expires On",
    "read_only": 1
+  },
+  {
+   "fieldname": "inventory_sync_section",
+   "fieldtype": "Section Break",
+   "label": "Inventory Sync",
+   "collapsible": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_inventory_sync",
+   "fieldtype": "Check",
+   "label": "Enable Inventory Sync API"
+  },
+  {
+   "fieldname": "column_break_inventory_sync",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "description": "In multiples of 5, e.g. 60 = every 1 hour. Maximum 1440 (24 hours).",
+   "fieldname": "inventory_sync_interval",
+   "fieldtype": "Int",
+   "label": "Scheduler Interval (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "inventory_sync_last_run",
+   "fieldtype": "Datetime",
+   "label": "Last Automatic Run",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_invoice_section",
+   "fieldtype": "Section Break",
+   "label": "Sales Invoice",
+   "collapsible": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_sales_invoice",
+   "fieldtype": "Check",
+   "label": "Enable Sales Invoice API"
+  },
+  {
+   "fieldname": "column_break_sales_invoice",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "description": "In multiples of 5, e.g. 60 = every 1 hour. Maximum 1440 (24 hours).",
+   "fieldname": "sales_invoice_interval",
+   "fieldtype": "Int",
+   "label": "Scheduler Interval (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "sales_invoice_last_run",
+   "fieldtype": "Datetime",
+   "label": "Last Automatic Run",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_status_section",
+   "fieldtype": "Section Break",
+   "label": "Invoice Status",
+   "collapsible": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_invoice_status",
+   "fieldtype": "Check",
+   "label": "Enable Invoice Status API"
+  },
+  {
+   "fieldname": "column_break_invoice_status",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "description": "In multiples of 5, e.g. 60 = every 1 hour. Maximum 1440 (24 hours).",
+   "fieldname": "invoice_status_interval",
+   "fieldtype": "Int",
+   "label": "Scheduler Interval (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "invoice_status_last_run",
+   "fieldtype": "Datetime",
+   "label": "Last Automatic Run",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "facilities_section",
+   "fieldtype": "Section Break",
+   "label": "Facilities"
+  },
+  {
+   "description": "Only ticked facilities are sent to that API.",
+   "fieldname": "facilities",
+   "fieldtype": "Table",
+   "label": "Facilities",
+   "options": "Lifelong Unicommerce Facility"
+  },
+  {
+   "fieldname": "channels_section",
+   "fieldtype": "Section Break",
+   "label": "Channels"
+  },
+  {
+   "default": "0",
+   "description": "Fetch sales invoices and invoice status of every channel. Untick to choose the channels in the table.",
+   "fieldname": "allow_all_channels",
+   "fieldtype": "Check",
+   "label": "Allow All Channels"
+  },
+  {
+   "depends_on": "eval:!doc.allow_all_channels",
+   "description": "Sales invoices and invoice status are fetched only for these UniCommerce channel codes. If empty, nothing is fetched.",
+   "fieldname": "channels",
+   "fieldtype": "Table",
+   "label": "Channels",
+   "options": "Lifelong Unicommerce Channel"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "issingle": 1,
  "links": [],
- "modified": "2026-10-15 14:00:00.000000",
+ "modified": "2026-12-28 14:15:00.000000",
  "modified_by": "Administrator",
  "module": "Lifelong Integrations",
  "name": "Lifelong Unicommerce Settings",

@@ -1,0 +1,86 @@
+{
+ "actions": [],
+ "creation": "2026-12-28 11:40:00.000000",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "facility_code",
+  "allow_inventory_sync",
+  "allow_sales_invoice",
+  "allow_invoice_status",
+  "inventory_last_success",
+  "sales_invoice_last_success",
+  "invoice_status_last_success"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "facility_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Facility Code",
+   "reqd": 1
+  },
+  {
+   "columns": 2,
+   "default": "0",
+   "fieldname": "allow_inventory_sync",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Allow Inventory Sync API"
+  },
+  {
+   "columns": 2,
+   "default": "0",
+   "fieldname": "allow_sales_invoice",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Allow Sales Invoice API"
+  },
+  {
+   "columns": 2,
+   "default": "0",
+   "fieldname": "allow_invoice_status",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Allow Invoice Status API"
+  },
+  {
+   "fieldname": "inventory_last_success",
+   "fieldtype": "Datetime",
+   "label": "Inventory Last Success",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "sales_invoice_last_success",
+   "fieldtype": "Datetime",
+   "label": "Sales Invoice Last Success",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "invoice_status_last_success",
+   "fieldtype": "Datetime",
+   "label": "Invoice Status Last Success",
+   "no_copy": 1,
+   "read_only": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-12-28 14:15:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lifelong Integrations",
+ "name": "Lifelong Unicommerce Facility",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
