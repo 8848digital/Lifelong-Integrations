@@ -154,13 +154,18 @@ scheduler_events = {
 			"lifelong_integrations.lifelong_integrations.doctype.lifelong_zepto_settings.api.get_zepto_po_events",
 			"lifelong_integrations.lifelong_integrations.doctype.lifelong_zepto_settings.api.create_zepto_quotations",
 			"lifelong_integrations.lifelong_integrations.doctype.lifelong_zepto_settings.api.process_pending_asn_shipments",
-			"lifelong_integrations.lifelong_integrations.api.decathlon_api.get_orders.get_orders_scheduler",
 		],
 		"*/5 * * * *": [
 			"lifelong_integrations.lifelong_integrations.api.swiggy_api.quotation.generate_swiggy_quotations",
 			"lifelong_integrations.lifelong_integrations.api.swiggy_api.asn.trigger_swiggy_asn_sync",
 			"lifelong_integrations.lifelong_integrations.api.flipkart_api.po.scheduled_push_pending_pos",
 			"lifelong_integrations.lifelong_integrations.api.flipkart_api.asn.scheduled_push_consignment_status",
+			# runs only when Scheduler Interval in Lifelong Integration Settings has passed
+			"lifelong_integrations.lifelong_integrations.api.decathlon_api.get_orders.get_orders_scheduler",
+			# run only when their Scheduler Interval in Lifelong Unicommerce Settings has passed
+			"lifelong_integrations.lifelong_integrations.api.unicommerce_api.inventory_sync.inventory_scheduler",
+			"lifelong_integrations.lifelong_integrations.api.unicommerce_api.sales_invoice_sync.sales_invoice_scheduler",
+			"lifelong_integrations.lifelong_integrations.api.unicommerce_api.invoice_status_sync.invoice_status_scheduler",
 		],
 		"0 */4 * * *": [
 			"lifelong_integrations.lifelong_integrations.doctype.freshdesk_settings.utility_functions.schedulers.get_tickets_scheduler",
@@ -252,7 +257,9 @@ after_request = [
 # Authentication and authorization
 # --------------------------------
 
-auth_hooks = ["lifelong_integrations.lifelong_integrations.api.flipkart_api.auth.authenticate_flipkart_request"]
+auth_hooks = [
+	"lifelong_integrations.lifelong_integrations.api.flipkart_api.auth.authenticate_flipkart_request"
+]
 
 # auth_hooks = [
 # 	"lifelong_integrations.auth.validate"
@@ -267,4 +274,7 @@ auth_hooks = ["lifelong_integrations.lifelong_integrations.api.flipkart_api.auth
 
 default_log_clearing_doctypes = {
 	"Flipkart API Log": 90,
+	"Unicommerce Inventory Log": 90,
+	"Unicommerce Sales Invoice Log": 90,
+	"Unicommerce Invoice Status Log": 90,
 }

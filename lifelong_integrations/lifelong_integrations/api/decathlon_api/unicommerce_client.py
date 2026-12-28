@@ -3,7 +3,7 @@
 # of this file, via any medium, is strictly prohibited without prior
 # written permission from 8848 Digital LLP.
 
-"""UniCommerce login, sale order push and Decathlon Logs for the Decathlon integration."""
+"""UniCommerce login and requests, sale order push and Decathlon Logs."""
 
 import json
 
@@ -11,6 +11,7 @@ import frappe
 import requests
 from frappe import _
 from frappe.utils import add_to_date, cint, get_datetime, now_datetime
+from frappe.utils.password import set_encrypted_password
 
 from lifelong_integrations.lifelong_integrations.api.decathlon_api.order_payload import \
     build_unicommerce_payload
@@ -50,7 +51,7 @@ def push_order_to_unicommerce(order, order_id, mapping, channel, connection):
 		payload = build_unicommerce_payload(
 			order, mapping, channel, connection["facility_code"]
 		)
-		response = __unicommerce_post(connection, payload)
+		response = post_to_unicommerce(connection, payload)
 	except Exception as exc:
 		create_decathlon_log(
 			title=f"Order {order_id}: not sent to UniCommerce",
@@ -101,7 +102,7 @@ def push_order_to_unicommerce(order, order_id, mapping, channel, connection):
 		status = "Failed"
 		title = f"Order {order_id}: UniCommerce rejected the order"
 		message = "UniCommerce did not create the sale order."
-		error = __get_unicommerce_error(response_data)
+		error = get_unicommerce_error(response_data)
 
 	create_decathlon_log(
 		title=title,
@@ -126,18 +127,22 @@ def push_order_to_unicommerce(order, order_id, mapping, channel, connection):
 
 def get_unicommerce_connection():
 	"""
-	Load Lifelong Unicommerce Settings and a valid access token once, for
-	pushing a whole batch of orders.
+	Load Lifelong Unicommerce Settings and a valid access token once, for a
+	whole batch of requests.
 
 	Returns:
-	        dict: {"settings", "url", "facility_code", "access_token"}; passed to
-	        push_order_to_unicommerce for every order.
+	        dict: {"settings", "base_url", "url", "facility_code", "access_token"};
+	        passed to post_to_unicommerce for every request. "url" and
+	        "facility_code" are for creating sale orders.
 	"""
 	settings = __get_unicommerce_settings()
 
+	base_url = f"https://{settings.unicommerce_site}/services/rest/v1"
+
 	return {
 		"settings": settings,
-		"url": f"https://{settings.unicommerce_site}/services/rest/v1/oms/saleOrder/create",
+		"base_url": base_url,
+		"url": f"{base_url}/oms/saleOrder/create",
 		"facility_code": settings.facility_code,
 		"access_token": __get_access_token(settings),
 	}
@@ -187,8 +192,8 @@ def create_decathlon_log(
 			"request_url": request_url,
 			"message": message,
 			"error_message": error_message,
-			"payload": __to_log_text(payload),
-			"response": __to_log_text(response),
+			"payload": to_log_text(payload),
+			"response": to_log_text(response),
 			"traceback": traceback,
 		}
 	).insert(ignore_permissions=True)
@@ -329,10 +334,17 @@ def __login_to_unicommerce(settings):
 
 	# Renew a minute early so a token never expires mid-batch.
 	expires_in = max(cint(token_data.get("expires_in")) - 60, 0)
-	settings.access_token = access_token
 	settings.expires_on = add_to_date(now_datetime(), seconds=expires_in)
-	settings.flags.ignore_permissions = True
-	settings.save()
+	# Written directly instead of settings.save(): several jobs can log in at the
+	# same time, and saving would fail for the second one or undo its changes.
+	set_encrypted_password(
+		UNICOMMERCE_SETTINGS, UNICOMMERCE_SETTINGS, access_token, "access_token"
+	)
+	frappe.db.set_single_value(
+		UNICOMMERCE_SETTINGS,
+		{"access_token": "*" * len(access_token), "expires_on": str(settings.expires_on)},
+		update_modified=False,
+	)
 	frappe.db.commit()
 
 	create_decathlon_log(
@@ -347,14 +359,16 @@ def __login_to_unicommerce(settings):
 	return access_token
 
 
-def __unicommerce_post(connection, payload, retry=True):
+def post_to_unicommerce(connection, payload, url=None, facility_code=None, retry=True):
 	"""
-	POST a sale order to UniCommerce. On a 401, log in again once and retry;
+	POST to UniCommerce, by default a sale order. On a 401, log in again once and retry;
 	`connection` is updated in place so the rest of the batch uses the new token.
 
 	Parameters:
 	        connection (dict, required): From get_unicommerce_connection().
-	        payload (dict, required): The sale order payload.
+	        payload (dict, required): The request payload.
+	        url (str, optional): Defaults to the create sale order URL.
+	        facility_code (str, optional): Facility header; defaults to the one in the settings.
 	        retry (bool, optional): Whether a 401 may trigger one re-login. Default True.
 
 	Returns:
@@ -363,11 +377,11 @@ def __unicommerce_post(connection, payload, retry=True):
 	headers = {
 		"Content-Type": "application/json",
 		"Authorization": f"Bearer {connection['access_token']}",
-		"Facility": connection["facility_code"],
+		"Facility": facility_code or connection["facility_code"],
 	}
 
 	response = requests.post(
-		connection["url"],
+		url or connection["url"],
 		headers=headers,
 		json=payload,
 		timeout=REQUEST_TIMEOUT,
@@ -375,7 +389,7 @@ def __unicommerce_post(connection, payload, retry=True):
 
 	if response.status_code == 401 and retry:
 		connection["access_token"] = __login_to_unicommerce(connection["settings"])
-		return __unicommerce_post(connection, payload, retry=False)
+		return post_to_unicommerce(connection, payload, url, facility_code, retry=False)
 
 	return response
 
@@ -397,7 +411,7 @@ def __is_duplicate_sale_order(response_data):
 	)
 
 
-def __get_unicommerce_error(response_data):
+def get_unicommerce_error(response_data):
 	"""
 	Turn UniCommerce's error list into readable text.
 
@@ -418,9 +432,9 @@ def __get_unicommerce_error(response_data):
 	)
 
 
-def __to_log_text(value):
+def to_log_text(value):
 	"""
-	Format a value for a Decathlon Logs text field.
+	Format a value for a log text field.
 
 	Parameters:
 	        value (dict | list | str | None, optional): Value to store.

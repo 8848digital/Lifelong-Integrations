@@ -1,0 +1,156 @@
+{
+ "actions": [],
+ "autoname": "field:integration",
+ "creation": "2026-12-27 10:45:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "integration",
+  "connection_section",
+  "url",
+  "token",
+  "column_break_connection",
+  "user",
+  "password",
+  "scheduler_section",
+  "enable_auto_sync",
+  "column_break_scheduler",
+  "scheduler_interval",
+  "last_auto_run",
+  "order_period_section",
+  "no_of_days_to_get_orders",
+  "column_break_period",
+  "start_date",
+  "end_date"
+ ],
+ "fields": [
+  {
+   "fieldname": "integration",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "in_standard_filter": 1,
+   "label": "Integration",
+   "options": "Lifelong Integration",
+   "reqd": 1,
+   "set_only_once": 1,
+   "unique": 1
+  },
+  {
+   "fieldname": "connection_section",
+   "fieldtype": "Section Break",
+   "label": "Connection"
+  },
+  {
+   "fieldname": "url",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "URL"
+  },
+  {
+   "fieldname": "token",
+   "fieldtype": "Data",
+   "label": "Token"
+  },
+  {
+   "fieldname": "column_break_connection",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "user",
+   "fieldtype": "Data",
+   "label": "User"
+  },
+  {
+   "fieldname": "password",
+   "fieldtype": "Password",
+   "label": "Password"
+  },
+  {
+   "fieldname": "scheduler_section",
+   "fieldtype": "Section Break",
+   "label": "Scheduler"
+  },
+  {
+   "default": "0",
+   "fieldname": "enable_auto_sync",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Get Orders Automatically"
+  },
+  {
+   "fieldname": "column_break_scheduler",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "60",
+   "description": "In multiples of 5, e.g. 60 = every 1 hour.",
+   "fieldname": "scheduler_interval",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Scheduler Interval (Minutes)",
+   "non_negative": 1
+  },
+  {
+   "depends_on": "eval:doc.enable_auto_sync",
+   "fieldname": "last_auto_run",
+   "fieldtype": "Datetime",
+   "label": "Last Automatic Run",
+   "no_copy": 1,
+   "read_only": 1
+  },
+  {
+   "description": "Fill either No. of Days to get orders, or Start Date and End Date.",
+   "fieldname": "order_period_section",
+   "fieldtype": "Section Break",
+   "label": "Orders to Fetch"
+  },
+  {
+   "fieldname": "no_of_days_to_get_orders",
+   "fieldtype": "Int",
+   "label": "No. of Days to get orders",
+   "non_negative": 1
+  },
+  {
+   "fieldname": "column_break_period",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "start_date",
+   "fieldtype": "Date",
+   "label": "Start Date"
+  },
+  {
+   "fieldname": "end_date",
+   "fieldtype": "Date",
+   "label": "End Date"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-12-28 11:40:00.000000",
+ "modified_by": "Administrator",
+ "module": "Lifelong Integrations",
+ "name": "Lifelong Integration Settings",
+ "naming_rule": "By fieldname",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
