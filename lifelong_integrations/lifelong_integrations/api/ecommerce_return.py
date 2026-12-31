@@ -40,6 +40,8 @@ ROW_FIELDS = [
 	"return_id",
 	"tracking_number",
 	"asin",
+	# Finance matches the entered item by EAN (2026-12-31)
+	"ean",
 	"product",
 	"quantity",
 	"cost_per_unit",
